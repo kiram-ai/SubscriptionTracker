@@ -1,0 +1,337 @@
+<Window x:Class="SubscriptionTracker.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Учёт подписок" Height="800" Width="1120" MinWidth="900" MinHeight="640"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI">
+    <Window.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#9CC3F0" Offset="0"/>
+            <GradientStop Color="#DCE9F9" Offset="1"/>
+        </LinearGradientBrush>
+    </Window.Background>
+    <Grid>
+        <!-- Облака на фоне -->
+        <Canvas IsHitTestVisible="False">
+            <Ellipse Width="420" Height="150" Fill="White" Opacity="0.55" Canvas.Left="-80" Canvas.Top="110">
+                <Ellipse.Effect><BlurEffect Radius="55"/></Ellipse.Effect>
+            </Ellipse>
+            <Ellipse Width="380" Height="140" Fill="White" Opacity="0.5" Canvas.Left="760" Canvas.Top="40">
+                <Ellipse.Effect><BlurEffect Radius="55"/></Ellipse.Effect>
+            </Ellipse>
+            <Ellipse Width="460" Height="160" Fill="White" Opacity="0.45" Canvas.Left="520" Canvas.Top="520">
+                <Ellipse.Effect><BlurEffect Radius="60"/></Ellipse.Effect>
+            </Ellipse>
+        </Canvas>
+
+        <Grid Margin="28,18,28,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Верхнее меню -->
+            <Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <RadioButton x:Name="NavSubs" Content="подписки" GroupName="nav"
+                                 Style="{StaticResource NavPill}" IsChecked="True" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavAnalytics" Content="аналитика" GroupName="nav"
+                                 Style="{StaticResource NavPill}" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavCatalog" Content="каталог" GroupName="nav"
+                                 Style="{StaticResource NavPill}" Checked="Nav_Checked"/>
+                </StackPanel>
+                <Button x:Name="AddTopButton" Content="＋  добавить" Style="{StaticResource PrimaryButton}"
+                        HorizontalAlignment="Right" Click="AddButton_Click"/>
+            </Grid>
+
+            <!-- Заголовок страницы -->
+            <StackPanel Grid.Row="1" HorizontalAlignment="Center" Margin="0,14,0,16">
+                <TextBlock x:Name="TitleTop" Text="мои" FontSize="38" HorizontalAlignment="Center"
+                           Foreground="{StaticResource InkBrush}"/>
+                <Border Background="{StaticResource MarkerBrush}" Padding="16,0" HorizontalAlignment="Center">
+                    <TextBlock x:Name="TitleAccent" Text="подписки" FontFamily="Georgia" FontStyle="Italic"
+                               FontSize="44" Foreground="{StaticResource InkBrush}"/>
+                </Border>
+                <TextBlock x:Name="TitleSub" HorizontalAlignment="Center" Margin="0,10,0,0" FontSize="14"
+                           Foreground="{StaticResource InkBrush}"/>
+            </StackPanel>
+
+            <Grid Grid.Row="2">
+                <!-- ВКЛАДКА: подписки -->
+                <ScrollViewer x:Name="PageSubscriptions" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel MaxWidth="1000" Margin="0,0,10,24">
+                        <UniformGrid Columns="2">
+                            <ContentControl Style="{StaticResource WinCard}" Tag="итоги.exe" Margin="0,0,10,0">
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="всего в месяц" Foreground="{StaticResource TextMutedBrush}"/>
+                                        <TextBlock x:Name="MonthTotalText" FontSize="32" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource AccentDarkBrush}"/>
+                                        <TextBlock x:Name="YearTotalText" Foreground="{StaticResource TextMutedBrush}"
+                                                   Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <Border HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="13"
+                                            Background="{StaticResource MarkerBrush}" Padding="11,3">
+                                        <TextBlock x:Name="CountText" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource InkBrush}"/>
+                                    </Border>
+                                </Grid>
+                            </ContentControl>
+                            <ContentControl Style="{StaticResource WinCard}" Tag="ближайшие.png" Margin="10,0,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="ближайшие списания (7 дней)" Foreground="{StaticResource TextMutedBrush}"
+                                               Margin="0,0,0,6"/>
+                                    <ItemsControl x:Name="UpcomingList">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}" Margin="0,3"
+                                                           Foreground="{StaticResource InkBrush}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </ContentControl>
+                        </UniformGrid>
+
+                        <TextBlock Text="все подписки" FontFamily="Georgia" FontStyle="Italic" FontSize="24"
+                                   Foreground="{StaticResource InkBrush}" Margin="4,28,0,14"/>
+
+                        <ItemsControl x:Name="SubscriptionsList">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="280" Margin="4,0,22,26" Background="{StaticResource PolaroidBrush}"
+                                            BorderBrush="{StaticResource WinBorderBrush}" BorderThickness="1"
+                                            Padding="9,9,9,6" RenderTransformOrigin="0.5,0.5">
+                                        <Border.RenderTransform>
+                                            <RotateTransform Angle="{Binding Tilt}"/>
+                                        </Border.RenderTransform>
+                                        <Border.Effect>
+                                            <DropShadowEffect BlurRadius="0" ShadowDepth="4" Direction="315"
+                                                              Color="#1F2433" Opacity="0.2"/>
+                                        </Border.Effect>
+                                        <StackPanel>
+                                            <Border Background="White" Padding="12">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="54"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto"/>
+                                                        <RowDefinition Height="Auto"/>
+                                                    </Grid.RowDefinitions>
+                                                    <Grid Width="44" Height="44" HorizontalAlignment="Left"
+                                                          VerticalAlignment="Top">
+                                                        <Ellipse Fill="{Binding IconBrush}"/>
+                                                        <TextBlock Text="{Binding Initial}" Foreground="White"
+                                                                   FontSize="18" FontWeight="Bold"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                                   FontSize="15" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock Text="{Binding PriceText}" FontSize="13"/>
+                                                        <TextBlock Text="{Binding CategoryName}" FontSize="12"
+                                                                   Foreground="{StaticResource TextMutedBrush}"/>
+                                                    </StackPanel>
+                                                    <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,10,0,0">
+                                                        <Border HorizontalAlignment="Left" CornerRadius="11"
+                                                                Background="{StaticResource MarkerBrush}" Padding="9,2">
+                                                            <TextBlock Text="{Binding DaysLeftText}" FontSize="12"/>
+                                                        </Border>
+                                                        <StackPanel Orientation="Horizontal"
+                                                                    HorizontalAlignment="Right">
+                                                            <Button Content="&#xE70F;" Style="{StaticResource IconButton}"
+                                                                    Tag="{Binding Id}" ToolTip="Изменить"
+                                                                    Click="EditButton_Click"/>
+                                                            <Button Content="&#xE74D;" Style="{StaticResource IconButton}"
+                                                                    Tag="{Binding Id}" ToolTip="Удалить"
+                                                                    Click="DeleteButton_Click"/>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Grid>
+                                            </Border>
+                                            <TextBlock Text="{Binding FileName}" FontSize="11" Margin="0,5,0,0"
+                                                       Foreground="{StaticResource TextMutedBrush}"
+                                                       HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock x:Name="EmptyText" Visibility="Collapsed" TextAlignment="Center"
+                                   TextWrapping="Wrap" FontSize="15"
+                                   Text="Здесь пока пусто. Нажмите «добавить» или откройте вкладку «каталог»."
+                                   Foreground="{StaticResource InkBrush}" Margin="0,20,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ВКЛАДКА: аналитика -->
+                <ScrollViewer x:Name="PageAnalytics" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed">
+                    <StackPanel MaxWidth="1000" Margin="0,0,10,24">
+                        <WrapPanel HorizontalAlignment="Center" Margin="0,0,0,8">
+                            <RadioButton x:Name="PeriodThisMonth" Content="этот месяц" GroupName="period"
+                                         Style="{StaticResource TabChip}" IsChecked="True" Checked="Period_Checked"/>
+                            <RadioButton x:Name="PeriodNextMonth" Content="след. месяц" GroupName="period"
+                                         Style="{StaticResource TabChip}" Checked="Period_Checked"/>
+                            <RadioButton x:Name="PeriodThisYear" Content="текущий год" GroupName="period"
+                                         Style="{StaticResource TabChip}" Checked="Period_Checked"/>
+                            <RadioButton x:Name="PeriodNextYear" Content="следующий год" GroupName="period"
+                                         Style="{StaticResource TabChip}" Checked="Period_Checked"/>
+                        </WrapPanel>
+
+                        <ContentControl Style="{StaticResource WinCard}" Tag="итог.exe" Margin="0,0,0,18">
+                            <StackPanel>
+                                <TextBlock Text="расходы за период" Foreground="{StaticResource TextMutedBrush}"/>
+                                <TextBlock x:Name="PeriodTotalText" FontSize="32" FontWeight="SemiBold"
+                                           Foreground="{StaticResource AccentDarkBrush}"/>
+                                <TextBlock x:Name="PeriodCountText" Foreground="{StaticResource TextMutedBrush}"/>
+                            </StackPanel>
+                        </ContentControl>
+
+                        <UniformGrid Columns="2">
+                            <ContentControl Style="{StaticResource WinCard}" Tag="категории.jpg" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid Width="170" Height="170" Margin="0,0,14,0">
+                                            <Canvas x:Name="DonutCanvas" Width="170" Height="170"/>
+                                            <Viewbox MaxWidth="92" MaxHeight="40">
+                                                <TextBlock x:Name="DonutTotalText" FontWeight="Bold"
+                                                           Foreground="{StaticResource InkBrush}"/>
+                                            </Viewbox>
+                                        </Grid>
+                                        <ItemsControl x:Name="LegendList" Grid.Column="1" VerticalAlignment="Center">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,0,0,8">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="18"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Ellipse Width="10" Height="10" Fill="{Binding Brush}"
+                                                                 VerticalAlignment="Top" Margin="0,5,0,0"
+                                                                 HorizontalAlignment="Left"/>
+                                                        <StackPanel Grid.Column="1">
+                                                            <TextBlock Text="{Binding Name}"
+                                                                       TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock Text="{Binding SumText}" FontSize="12"
+                                                                       Foreground="{StaticResource TextMutedBrush}"/>
+                                                        </StackPanel>
+                                                        <TextBlock Grid.Column="2" Text="{Binding PercentText}"
+                                                                   FontWeight="SemiBold" Margin="8,0,0,0"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Grid>
+                                    <TextBlock x:Name="NoDataText" Text="За выбранный период платежей нет"
+                                               Foreground="{StaticResource TextMutedBrush}" Visibility="Collapsed"
+                                               Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </ContentControl>
+
+                            <ContentControl Style="{StaticResource WinCard}" Tag="прогноз.png" Margin="10,0,0,0">
+                                <StackPanel>
+                                    <ItemsControl x:Name="ChartBars" Height="180">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom"
+                                                            HorizontalAlignment="Center"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel VerticalAlignment="Bottom" Margin="3,0"
+                                                            ToolTip="{Binding Tooltip}">
+                                                    <Border Width="22" Height="{Binding BarHeight}"
+                                                            Background="{Binding Brush}"
+                                                            BorderBrush="{StaticResource InkBrush}"
+                                                            BorderThickness="1,1,1,0" CornerRadius="6,6,0,0"/>
+                                                    <TextBlock Text="{Binding Label}" FontSize="10" Margin="0,4,0,0"
+                                                               Foreground="{StaticResource TextMutedBrush}"
+                                                               HorizontalAlignment="Center"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                        <Border Width="10" Height="10" CornerRadius="3"
+                                                Background="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="есть годовой платёж" FontSize="12" Margin="6,0,16,0"
+                                                   Foreground="{StaticResource TextMutedBrush}"/>
+                                        <Border Width="10" Height="10" CornerRadius="3" Background="#9CC3F0"
+                                                VerticalAlignment="Center"/>
+                                        <TextBlock Text="только ежемесячные" FontSize="12" Margin="6,0,0,0"
+                                                   Foreground="{StaticResource TextMutedBrush}"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="ChartTotalText" Margin="0,6,0,0" FontSize="12"
+                                               Foreground="{StaticResource TextMutedBrush}"/>
+                                </StackPanel>
+                            </ContentControl>
+                        </UniformGrid>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ВКЛАДКА: каталог -->
+                <ScrollViewer x:Name="PageCatalog" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled" Visibility="Collapsed">
+                    <StackPanel MaxWidth="1000" Margin="0,0,10,24">
+                        <TextBox x:Name="SearchBox" Style="{StaticResource PillTextBox}" MaxWidth="460"
+                                 TextChanged="SearchBox_TextChanged" ToolTip="Поиск по каталогу"/>
+                        <TextBlock Text="начните вводить название сервиса" FontSize="12" HorizontalAlignment="Center"
+                                   Foreground="{StaticResource InkBrush}" Margin="0,6,0,14"/>
+                        <ItemsControl x:Name="CatalogList">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel HorizontalAlignment="Center"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="300" Margin="6,0,6,12" Background="White"
+                                            BorderBrush="{StaticResource InkBrush}" BorderThickness="1"
+                                            CornerRadius="4" Padding="10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="52"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Grid Width="40" Height="40" HorizontalAlignment="Left">
+                                                <Ellipse Fill="{Binding IconBrush}"/>
+                                                <TextBlock Text="{Binding Initial}" Foreground="White" FontSize="16"
+                                                           FontWeight="Bold" HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                            </Grid>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"/>
+                                                <TextBlock Text="{Binding CategoryName}" FontSize="12"
+                                                           Foreground="{StaticResource TextMutedBrush}"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Content="&#xE710;" Style="{StaticResource IconButton}"
+                                                    Tag="{Binding Name}" ToolTip="Добавить" Click="CatalogAdd_Click"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

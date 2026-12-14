@@ -1,0 +1,97 @@
+<Window x:Class="SubscriptionTracker.SubscriptionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:SubscriptionTracker"
+        Title="Подписка" Height="780" Width="520"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner">
+    <Border Margin="14" Background="White" BorderBrush="{StaticResource WinBorderBrush}"
+            BorderThickness="1" CornerRadius="4">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="0" ShadowDepth="5" Direction="315" Color="#1F2433" Opacity="0.28"/>
+        </Border.Effect>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Шапка окна -->
+            <Border Background="{StaticResource TitleBarBrush}" CornerRadius="3,3,0,0" Padding="9,6"
+                    BorderBrush="{StaticResource WinBorderBrush}" BorderThickness="0,0,0,1"
+                    MouseLeftButtonDown="TitleBar_MouseDown">
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource DotButton}" Click="Close_Click" ToolTip="Закрыть"/>
+                    <Ellipse Width="11" Height="11" Fill="#FEBC2E" Margin="5,0,5,0"/>
+                    <Ellipse Width="11" Height="11" Fill="#28C840"/>
+                    <TextBlock x:Name="FileText" Text="новая-подписка.exe" FontSize="12" Margin="9,0,0,0"
+                               Foreground="#2B2F3A" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="26,18,26,8">
+                    <Border Background="{StaticResource MarkerBrush}" HorizontalAlignment="Left" Padding="10,0">
+                        <TextBlock x:Name="HeaderText" Text="новая подписка" FontFamily="Georgia"
+                                   FontStyle="Italic" FontSize="28" Foreground="{StaticResource InkBrush}"/>
+                    </Border>
+
+                    <TextBlock Text="название сервиса" Style="{StaticResource LabelText}"/>
+                    <TextBox x:Name="NameBox" Style="{StaticResource PillTextBox}"
+                             TextChanged="NameBox_TextChanged"/>
+
+                    <TextBlock Text="популярные сервисы" Style="{StaticResource LabelText}"/>
+                    <ScrollViewer MaxHeight="96" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="ChipsList">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding Name}" Tag="{Binding}"
+                                            Style="{StaticResource ChipButton}" Click="Chip_Click"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <TextBlock Text="категория" Style="{StaticResource LabelText}"/>
+                    <WrapPanel x:Name="CategoryPanel"/>
+
+                    <TextBlock Text="стоимость, ₽" Style="{StaticResource LabelText}" Margin="6,6,0,5"/>
+                    <TextBox x:Name="PriceBox" Style="{StaticResource PillTextBox}"/>
+
+                    <TextBlock Text="периодичность оплаты" Style="{StaticResource LabelText}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="MonthlyRadio" Content="ежемесячно" GroupName="period"
+                                     Style="{StaticResource TabChip}" IsChecked="True"/>
+                        <RadioButton x:Name="YearlyRadio" Content="ежегодно" GroupName="period"
+                                     Style="{StaticResource TabChip}"/>
+                    </StackPanel>
+
+                    <TextBlock Text="дата следующего списания" Style="{StaticResource LabelText}" Margin="6,6,0,5"/>
+                    <StackPanel>
+                        <Button x:Name="DateButton" Style="{StaticResource GhostButton}"
+                                HorizontalAlignment="Left" MinWidth="240" Click="DateButton_Click"/>
+                        <Popup x:Name="DatePopup" PlacementTarget="{Binding ElementName=DateButton}"
+                               Placement="Bottom" StaysOpen="False"
+                               AllowsTransparency="True" PopupAnimation="Fade">
+                            <ContentControl Style="{StaticResource WinCard}" Tag="календарь.exe"
+                                            Margin="10,10,16,16" Width="330">
+                                <local:CalendarView x:Name="DateCalendar"/>
+                            </ContentControl>
+                        </Popup>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="26,6,26,22">
+                <Button Content="отмена" Style="{StaticResource GhostButton}" Click="Close_Click" Margin="0,0,10,0"/>
+                <Button Content="сохранить" Style="{StaticResource PrimaryButton}" Click="SaveButton_Click"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>
